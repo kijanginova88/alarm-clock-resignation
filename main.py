@@ -16,10 +16,17 @@ LINE = (
 
 def main() -> None:
     assert 1 <= len(LINE) <= 199, f"line is {len(LINE)} characters"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    assert "\n" not in LINE, "entry must be a single line"
+    out_dir = os.environ.get("OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(LINE + "\n")
-    print(f"Wrote {len(LINE)} characters to /output/entry.txt")
+    # Verify the write round-trips: a partial write must fail loudly
+    # at grade time instead of silently submitting a broken entry.
+    with open(path, encoding="utf-8") as f:
+        assert f.read() == LINE + "\n", "entry.txt does not match the line"
+    print(f"Wrote {len(LINE)} characters to {path}")
 
 
 if __name__ == "__main__":
